@@ -15,6 +15,8 @@ import { ICommandBus } from 'src/Application/ICommandBus';
 import { IQueryBus } from 'src/Application/IQueryBus';
 import { IdDTO } from 'src/Infrastructure/Common/DTO/IdDTO';
 import { IsAuthenticatedGuard } from '../Security/IsAuthenticatedGuard';
+import { RolesGuard } from '../Security/RolesGuard';
+import { Roles } from '../Decorator/Roles';
 import { WithName } from 'src/Infrastructure/Common/ExtendedRouting/WithName';
 import { RouteNameResolver } from 'src/Infrastructure/Common/ExtendedRouting/RouteNameResolver';
 import { UserRole } from 'src/Domain/HumanResource/User/User.entity';
@@ -31,7 +33,7 @@ import {
 import { UserDTO } from '../DTO/UserDTO';
 
 @Controller('app/people/users/add')
-@UseGuards(IsAuthenticatedGuard)
+@UseGuards(IsAuthenticatedGuard, RolesGuard)
 export class AddUserController {
   constructor(
     @Inject('ICommandBus')
@@ -40,6 +42,7 @@ export class AddUserController {
   ) {}
 
   @Get()
+  @Roles(UserRole.COOPERATOR)
   @WithName('people_users_add')
   @Render('pages/users/add.njk')
   public async get() {
@@ -51,6 +54,7 @@ export class AddUserController {
   }
 
   @Post()
+  @Roles(UserRole.COOPERATOR)
   public async post(@Body() userDto: UserDTO, @Res() res: Response) {
     try {
       const {

@@ -17,6 +17,8 @@ import { UpdateUserCommand } from 'src/Application/HumanResource/User/Command/Up
 import { IdDTO } from 'src/Infrastructure/Common/DTO/IdDTO';
 import { UserAdministrativeDTO } from '../DTO/UserAdministrativeDTO';
 import { IsAuthenticatedGuard } from '../Security/IsAuthenticatedGuard';
+import { RolesGuard } from '../Security/RolesGuard';
+import { Roles } from '../Decorator/Roles';
 import { WithName } from 'src/Infrastructure/Common/ExtendedRouting/WithName';
 import { GetUserByIdQuery } from 'src/Application/HumanResource/User/Query/GetUserByIdQuery';
 import { RouteNameResolver } from 'src/Infrastructure/Common/ExtendedRouting/RouteNameResolver';
@@ -28,7 +30,7 @@ import {
 import { GetUserAdministrativeByIdQuery } from 'src/Application/HumanResource/User/Query/GetUserAdministrativeByIdQuery';
 
 @Controller('app/people/users')
-@UseGuards(IsAuthenticatedGuard)
+@UseGuards(IsAuthenticatedGuard, RolesGuard)
 export class EditUserController {
   constructor(
     @Inject('ICommandBus')
@@ -39,6 +41,7 @@ export class EditUserController {
   ) {}
 
   @Get(':id')
+  @Roles(UserRole.COOPERATOR)
   @WithName('people_users_edit')
   @Render('pages/users/edit.njk')
   public async get(@Param() dto: IdDTO) {
@@ -53,6 +56,7 @@ export class EditUserController {
   }
 
   @Post(':id')
+  @Roles(UserRole.COOPERATOR)
   public async post(
     @Param() dto: IdDTO,
     @Body() userAdministrativeDto: UserAdministrativeDTO,
